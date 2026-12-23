@@ -3,7 +3,8 @@
 (function () {
   'use strict';
 
-  var EMAIL = 'nayakbiswajit5069@gmail.com'; // also change the text inside <code id="addr"> in index.html
+  var EMAIL = 'nayakbiswajit5069@gmail.com';
+  var WEB3FORMS_KEY = ''; // optional: paste your free Web3Forms access key here (web3forms.com) to use it instead of FormSubmit // also change the text inside <code id="addr"> in index.html
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
   var $ = function (s, c) { return (c || document).querySelector(s); };
@@ -345,13 +346,16 @@
     var label = sendBtn ? sendBtn.textContent : '';
     if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending...'; }
     note.textContent = '';
-    fetch('https://formsubmit.co/ajax/' + EMAIL, {
+    var payload = {
+      name: f.name.value.trim(), email: f.email.value.trim(), message: f.message.value.trim(),
+      subject: 'Portfolio message from ' + f.name.value.trim(), _subject: 'Portfolio message from ' + f.name.value.trim(), _replyto: f.email.value.trim(), _template: 'table'
+    };
+    var url = 'https://formsubmit.co/ajax/' + EMAIL;
+    if (WEB3FORMS_KEY) { url = 'https://api.web3forms.com/submit'; payload.access_key = WEB3FORMS_KEY; payload.from_name = 'Portfolio website'; }
+    fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        name: f.name.value.trim(), email: f.email.value.trim(), message: f.message.value.trim(),
-        _subject: 'Portfolio message from ' + f.name.value.trim(), _replyto: f.email.value.trim(), _template: 'table'
-      })
+      body: JSON.stringify(payload)
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (d && (d.success === true || d.success === 'true')) {
         form.reset(); document.dispatchEvent(new Event('msgsent')); note.textContent = 'Thank you. Your message was sent and I will reply soon.';
